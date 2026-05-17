@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hüseyin — Arbeits Dashboard v6 Doing KI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#080810;--sf:#0f0f1a;--sf2:#161624;--bd:#222235;--bd2:#2d2d48;--tx:#e2e2f0;--mt:#5a5a7a;--p1:#ff3d5a;--p2:#ff9f00;--p3:#00d68f;--p4:#4a4a6a;--ac:#6c63ff;--acd:rgba(108,99,255,0.12);--home:#3b82f6;--walk:#10b981;--any:#a78bfa}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'DM Mono',monospace;min-height:100vh;font-size:13px}
+header{padding:2rem 2.5rem 1.5rem;border-bottom:1px solid var(--bd);display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:linear-gradient(180deg,rgba(108,99,255,0.06) 0%,transparent 100%)}
+.brand h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;letter-spacing:-.04em;background:linear-gradient(135deg,#e2e2f0 30%,#6c63ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand p{color:var(--mt);font-size:.68rem;margin-top:.2rem;letter-spacing:.05em}
+.snap{display:inline-block;margin-left:.5rem;padding:.1rem .4rem;border-radius:3px;font-size:.58rem;background:rgba(255,159,0,.12);color:var(--p2);letter-spacing:.04em}
+.stats{display:flex;gap:2rem}
+.sv{font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem}
+.sl{font-size:.6rem;color:var(--mt);text-transform:uppercase;letter-spacing:.12em}
+.controls{padding:.9rem 2.5rem;display:flex;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--bd);align-items:center;row-gap:.5rem}
+.btn{background:var(--sf);border:1px solid var(--bd);color:var(--mt);padding:.35rem .8rem;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.68rem;transition:all .12s;letter-spacing:.04em}
+.btn:hover{border-color:var(--bd2);color:var(--tx)}
+.btn.active{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.green.active{background:rgba(0,214,143,.15);border-color:var(--p3);color:var(--p3)}
+.btn.home.active{background:rgba(59,130,246,.15);border-color:var(--home);color:var(--home)}
+.btn.walk.active{background:rgba(16,185,129,.15);border-color:var(--walk);color:var(--walk)}
+.sep{width:1px;height:20px;background:var(--bd);margin:0 .25rem}
+.sw{margin-left:auto;position:relative}
+.search{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.35rem .8rem .35rem 2rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.68rem;outline:none;width:220px;transition:border-color .12s}
+.search:focus{border-color:var(--ac)}
+.search::placeholder{color:var(--mt)}
+.si{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--mt);font-size:.7rem;pointer-events:none}
+.grid{padding:1.5rem 2.5rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:.75rem;align-items:start}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden;transition:all .2s;position:relative}
+.card:hover{border-color:var(--bd2)}
+.card.done{opacity:.35;filter:grayscale(0.5)}
+.card.done .ctitle{text-decoration:line-through;color:var(--mt)}
+.card.changed{border-color:var(--ac)}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:3px}
+.card.p1 .stripe{background:var(--p1)}
+.card.p2 .stripe{background:var(--p2)}
+.card.p3 .stripe{background:var(--p3)}
+.card.p4 .stripe{background:var(--p4)}
+.card.done .stripe{background:var(--mt)}
+.cm{padding:.9rem 1rem .9rem 1.25rem}
+.ct{display:flex;align-items:flex-start;gap:.6rem;margin-bottom:.55rem}
+.cb-wrap{flex-shrink:0;margin-top:3px}
+.cb{width:18px;height:18px;border:2px solid var(--bd2);border-radius:50%;background:none;cursor:pointer;appearance:none;-webkit-appearance:none;transition:all .15s;position:relative;flex-shrink:0}
+.cb:hover{border-color:var(--p3)}
+.cb:checked{background:var(--p3);border-color:var(--p3)}
+.cb:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.65rem;color:#000;font-weight:700}
+.prio{font-size:.58rem;font-weight:500;padding:.18rem .4rem;border-radius:3px;white-space:nowrap;flex-shrink:0;letter-spacing:.06em;margin-top:2px}
+.p1 .prio{background:rgba(255,61,90,.12);color:var(--p1)}
+.p2 .prio{background:rgba(255,159,0,.12);color:var(--p2)}
+.p3 .prio{background:rgba(0,214,143,.12);color:var(--p3)}
+.p4 .prio{background:rgba(74,74,106,.15);color:var(--mt)}
+.card.done .prio{background:rgba(74,74,106,.1);color:var(--mt)}
+.ctitle{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:600;line-height:1.45;color:var(--tx);flex:1}
+.chmark{font-size:.55rem;color:var(--ac);flex-shrink:0;margin-top:3px}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.45rem}
+.chip{font-size:.6rem;padding:.12rem .38rem;border-radius:3px;letter-spacing:.03em}
+.cdue{background:var(--acd);color:#a09aff}
+.coverdue{background:rgba(255,61,90,.1);color:#ff7a8a}
+.clabel{background:rgba(0,214,143,.07);color:#6ee7b7}
+.clabel.home{background:rgba(59,130,246,.08);color:#93c5fd}
+.clabel.walk{background:rgba(16,185,129,.08);color:#6ee7b7}
+.clabel.any{background:rgba(167,139,250,.08);color:#c4b5fd}
+.clabel.person{background:rgba(251,191,36,.07);color:#fcd34d}
+.cproject{background:rgba(255,255,255,.04);color:var(--mt)}
+.cid{margin-top:.55rem;display:flex;align-items:center;gap:.4rem;font-size:.58rem;color:var(--mt)}
+.idv{font-style:italic}
+.copy{background:none;border:1px solid var(--bd);color:var(--mt);padding:.08rem .3rem;border-radius:3px;cursor:pointer;font-size:.55rem;font-family:'DM Mono',monospace;letter-spacing:.04em;transition:all .12s}
+.copy:hover{border-color:var(--ac);color:var(--ac)}
+.copy.ok{border-color:var(--p3);color:var(--p3)}
+.tgbtn{background:none;border:none;color:var(--mt);cursor:pointer;font-size:.6rem;font-family:'DM Mono',monospace;letter-spacing:.04em;margin-top:.4rem;padding:0;transition:color .12s}
+.tgbtn:hover{color:var(--ac)}
+.panel{display:none;border-top:1px solid var(--bd);padding:.9rem 1rem .9rem 1.25rem;background:var(--sf2)}
+.card.open .panel{display:block}
+.ps{margin-bottom:.9rem}
+.ps:last-child{margin-bottom:0}
+.pl{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mt);margin-bottom:.4rem}
+.desc{font-size:.7rem;color:#9090b8;line-height:1.75;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow-y:auto;padding-right:.25rem}
+.desc a{color:var(--ac);text-decoration:none}
+.desc a:hover{text-decoration:underline}
+.desc::-webkit-scrollbar{width:3px}
+.desc::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:10px}
+.er{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ef{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.32rem .55rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.68rem;outline:none;transition:border-color .12s}
+.ef:focus{border-color:var(--ac)}
+.ef.mod{border-color:var(--ac);color:#a09aff}
+select.ef{cursor:pointer}
+.ctx{width:100%;background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.5rem .6rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.68rem;line-height:1.6;resize:vertical;min-height:80px;outline:none;transition:border-color .12s}
+.ctx:focus{border-color:var(--ac)}
+.ctx.mod{border-color:var(--ac)}
+.fieldnote{font-size:.56rem;color:var(--p3);margin-top:.3rem}
+.modebtn{background:var(--sf);border:1px solid var(--bd);color:var(--mt);padding:.28rem .65rem;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.04em;transition:all .12s}
+.modebtn:hover{border-color:var(--bd2);color:var(--tx)}
+.modebtn.active{background:var(--ac);border-color:var(--ac);color:#fff}
+.modebtn.label.active{background:rgba(16,185,129,.15);border-color:var(--walk);color:var(--walk)}
+.modebtn.misc.active{background:rgba(255,159,0,.15);border-color:var(--p2);color:var(--p2)}
+.modebtn.comment.active{background:rgba(59,130,246,.15);border-color:var(--home);color:var(--home)}
+.empty{grid-column:1/-1;text-align:center;padding:4rem;color:var(--mt);font-size:.8rem}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.overlay.on{display:flex}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:10px;width:100%;max-width:620px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-h{padding:1rem 1.25rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.modal-h h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--tx)}
+.modal-x{background:none;border:none;color:var(--mt);cursor:pointer;font-size:1.2rem;padding:.2rem .4rem}
+.modal-note{padding:.6rem 1.25rem;font-size:.65rem;color:var(--mt);border-bottom:1px solid var(--bd)}
+.modal-body{flex:1;overflow-y:auto;padding:1rem 1.25rem}
+.modal-ta{width:100%;background:var(--sf2);border:1px solid var(--bd2);color:var(--tx);padding:.75rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:.65rem;line-height:1.7;resize:none;outline:none;min-height:260px}
+.modal-f{padding:.75rem 1.25rem;border-top:1px solid var(--bd);display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap}
+.mbtn{background:var(--ac);border:none;color:#fff;padding:.4rem 1rem;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.04em}
+.mbtn.ghost{background:none;border:1px solid var(--bd);color:var(--mt)}
+.mbtn.danger{background:none;border:1px solid var(--p1);color:var(--p1)}
+
+/* Doing-Modus */
+.doing-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.doing-block{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:.8rem}
+.doing-block.full{grid-column:1/-1}
+.doing-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mt);margin-bottom:.4rem}
+.doing-input,.doing-ta{width:100%;background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.5rem .6rem;border-radius:5px;font-family:'DM Mono',monospace;font-size:.68rem;line-height:1.6;outline:none}
+.doing-ta{min-height:90px;resize:vertical}
+.doing-input:focus,.doing-ta:focus{border-color:var(--ac)}
+.doing-steps{display:flex;flex-direction:column;gap:.45rem}
+.doing-step{display:flex;gap:.45rem;align-items:flex-start;background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:5px;padding:.4rem}
+.doing-step.done span{text-decoration:line-through;color:var(--mt)}
+.doing-step span{flex:1;font-size:.68rem;line-height:1.5}
+.doing-del{background:none;border:none;color:var(--mt);cursor:pointer;font-size:.7rem;padding:.1rem .25rem}
+.doing-del:hover{color:var(--p1)}
+.doing-add{display:flex;gap:.45rem;margin-top:.55rem}
+.doing-add input{flex:1}
+.doing-chip{display:inline-block;font-size:.56rem;border:1px solid var(--bd2);color:var(--mt);border-radius:999px;padding:.12rem .45rem;margin-left:.35rem}
+.doing-btn{background:none;border:1px solid var(--bd);color:var(--mt);padding:.28rem .65rem;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.04em;margin-left:.35rem}
+.doing-btn:hover{border-color:var(--ac);color:var(--ac)}
+.doing-btn.primary{background:rgba(108,99,255,.12);border-color:var(--ac);color:#a09aff}
+@media(max-width:760px){.doing-grid{grid-template-columns:1fr}.modal.doing-modal{max-width:100%}}
+
+@media(max-width:640px){header,.controls,.grid{padding-left:1rem;padding-right:1rem}.grid{grid-template-columns:1fr}.search{width:100%}.sw{margin-left:0;width:100%}.stats{gap:1rem}}
+
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.login-box{background:var(--sf);border:1px solid var(--bd2);border-radius:16px;padding:40px 36px;width:min(380px,90vw)}
+.login-box h1{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:#e2e2f0;margin-bottom:6px}
+.login-box .sub{color:var(--mt);font-size:12px;margin-bottom:28px}
+.login-field{width:100%;background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:12px 14px;font-family:'DM Mono',monospace;font-size:13px;outline:none;margin-bottom:12px}
+.login-field:focus{border-color:var(--ac)}
+.login-btn{width:100%;background:var(--ac);border:none;color:#fff;border-radius:10px;padding:13px;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+.login-btn:hover{background:#5a52e0}
+.login-err{color:var(--p1);font-size:12px;margin-top:10px;min-height:18px}
+#app{display:none}
+</style>
+</head>
+<body>
+<div id="login-screen"><div class="login-box"><h1>💼 Arbeit</h1><div class="sub">Dashboard — Bitte anmelden</div><input id="login-user" class="login-field" type="text" placeholder="Benutzername" autocomplete="username"><input id="login-pass" class="login-field" type="password" placeholder="Passwort" autocomplete="current-password"><button class="login-btn" id="login-btn">Anmelden</button><div class="login-err" id="login-err"></div></div></div>
+<div id="app">
+<header>
+  <div class="brand">
+    <h1>💼 Arbeits Dashboard</h1>
+    <p>Hüseyin Kapsuk · Arbeitsplan <span id="planlabel">17.05.2026</span><span class="snap" id="snaplabel">SNAPSHOT</span></p>
+  </div>
+  <div class="stats">
+    <div><div class="sv" id="st" style="color:var(--walk)">—</div><div class="sl">Offen</div></div>
+    <div><div class="sv" id="s1" style="color:var(--p1)">—</div><div class="sl">P1–P2</div></div>
+    <div><div class="sv" id="sh" style="color:var(--home)">—</div><div class="sl">Warten</div></div>
+    <div><div class="sv" id="sd" style="color:var(--p3)">0</div><div class="sl">Erledigt</div></div>
+    <div><div class="sv" id="sc" style="color:var(--ac)">0</div><div class="sl">Änderungen</div></div>
+  </div>
+</header>
+<div class="controls">
+  <button class="btn active" onclick="sf('all',this)">Alle</button>
+  <button class="btn" onclick="sf('p12',this)">🔴 P1–P2</button>
+  <button class="btn" onclick="sf('p1',this)">🔥 P1</button>
+  <div class="sep"></div>
+  <button class="btn" onclick="sf('waiting',this)">⏳ Warten auf</button>
+  <button class="btn" onclick="sf('alex',this)">👤 Alex</button>
+  <button class="btn" onclick="sf('mail',this)">✉️ Mail sinnvoll</button>
+  <button class="btn" onclick="sf('changed',this)">✏️ Geändert</button>
+  <div class="sep"></div>
+  <button class="btn green" id="hide-done-btn" onclick="toggleHideDone(this)">✓ Erledigte ausblenden</button>
+  <button class="btn" onclick="doRefresh()" style="border-color:#10b981;color:#10b981">🔄 Aktualisieren</button>
+  <button class="btn" onclick="buildSync()" style="border-color:#10b981;color:#10b981">📋 Sync</button>
+  <button class="btn" onclick="openData()" style="border-color:#6c63ff;color:#a09aff">⇅ Daten</button>
+  <div class="sw">
+    <span class="si">🔍</span>
+    <input class="search" type="text" placeholder="Titel, Label, Projekt, Person…" oninput="sq(this.value)">
+  </div>
+</div>
+<div class="grid" id="grid"></div>
+
+<!-- Refresh Modal -->
+<div class="overlay" id="refresh-overlay">
+  <div class="modal">
+    <div class="modal-h"><h2>🔄 Aktualisieren</h2><button class="modal-x" onclick="closeM('refresh-overlay')">✕</button></div>
+    <div class="modal-note">Todoist-JSON exportieren und hier ablegen.</div>
+    <div class="modal-body">
+      <div id="refresh-log" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--tx);line-height:1.8;min-height:60px"></div>
+      <div id="refresh-dropzone" style="display:none;margin-top:12px;border:2px dashed var(--bd2);border-radius:10px;padding:20px;text-align:center;color:var(--mt);font-size:12px" ondragover="event.preventDefault()" ondrop="event.preventDefault();loadRefreshFile(event.dataTransfer.files[0])">
+        JSON hier ablegen<br><br>
+        <input type="file" id="refresh-file" accept=".json" style="color:var(--tx);font-family:'DM Mono',monospace;font-size:11px">
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="mbtn ghost" onclick="closeM('refresh-overlay')" id="refresh-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div class="overlay" id="sync-overlay">
+  <div class="modal">
+    <div class="modal-h"><h2>🔄 Sync-Zusammenfassung</h2><button class="modal-x" onclick="closeM('sync-overlay')">✕</button></div>
+    <div class="modal-note">Alle Änderungen seit dem Snapshot. Text kopieren und an Claude schicken.</div>
+    <div class="modal-body"><textarea class="modal-ta" id="sync-text" readonly></textarea></div>
+    <div class="modal-f">
+      <button class="mbtn ghost" onclick="closeM('sync-overlay')">Schließen</button>
+      <button class="mbtn" onclick="copySync(this)">📋 Alles kopieren</button>
+    </div>
+  </div>
+</div>
+
+<!-- Data Modal -->
+<div class="overlay" id="data-overlay">
+  <div class="modal">
+    <div class="modal-h"><h2>⇅ Daten — Import / Export</h2><button class="modal-x" onclick="closeM('data-overlay')">✕</button></div>
+    <div class="modal-note" id="data-note">Export: aktueller Stand inkl. Änderungen. Import: JSON-Datei auswählen oder Text einfügen.</div>
+    <div class="modal-body">
+      <div style="margin-bottom:.8rem">
+        <input type="file" id="file-import" accept=".json,application/json" onchange="handleFileImport(event)" style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--tx);max-width:100%">
+      </div>
+      <textarea class="modal-ta" id="data-text" placeholder="JSON hier einfügen für Import…"></textarea>
+    </div>
+    <div class="modal-f">
+      <button class="mbtn danger" onclick="resetAll()">⟲ Alles zurücksetzen</button>
+      <button class="mbtn ghost" onclick="doExport()">JSON anzeigen</button>
+      <button class="mbtn ghost" onclick="downloadExport()">⬇ Datei speichern</button>
+      <button class="mbtn" onclick="doImport()">⬆ Import</button>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="overlay" id="doing-overlay">
+  <div class="modal doing-modal" style="max-width:920px">
+    <div class="modal-h"><h2 id="doing-title">▶ Doing</h2><button class="modal-x" onclick="closeM('doing-overlay')">✕</button></div>
+    <div class="modal-note" id="doing-note">KI-gestützter Arbeitsmodus: Prompt kopieren, KI-Antwort einfügen, bewusst in den Sync übernehmen.</div>
+    <div class="modal-body">
+      <div class="doing-grid">
+        <div class="doing-block full">
+          <div class="doing-label">Task-Briefing <span class="doing-chip">automatisch</span></div>
+          <div class="desc" id="doing-briefing" style="max-height:220px"></div>
+        </div>
+        <div class="doing-block full">
+          <div class="doing-label">KI-Prompt <span class="doing-chip">kopieren</span></div>
+          <textarea class="doing-ta" id="doing-prompt" readonly style="min-height:190px"></textarea>
+          <div style="margin-top:.55rem;display:flex;gap:.45rem;flex-wrap:wrap">
+            <button class="mbtn" onclick="copyDoingPrompt(this)">📋 Prompt kopieren</button>
+            <button class="mbtn ghost" onclick="refreshDoingPrompt()">↻ Prompt aktualisieren</button>
+          </div>
+        </div>
+        <div class="doing-block full">
+          <div class="doing-label">KI-Antwort / Doing-Plan</div>
+          <textarea class="doing-ta" id="doing-ai-response" placeholder="Antwort von ChatGPT/Claude hier einfügen…" style="min-height:220px" oninput="setDoingField('aiResponse',this.value)"></textarea>
+          <div class="fieldnote">Wird lokal gespeichert. Erst mit den Buttons unten wird daraus eine Sync-Änderung.</div>
+        </div>
+        <div class="doing-block full">
+          <div class="doing-label">Eigene Kurznotiz <span class="doing-chip">optional</span></div>
+          <textarea class="doing-ta" id="doing-work-note" placeholder="Nur falls du während der Umsetzung etwas ergänzen willst…" oninput="setDoingField('workNote',this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="mbtn danger" onclick="clearDoing()">Doing leeren</button>
+      <button class="mbtn ghost" onclick="closeM('doing-overlay')">Schließen</button>
+      <button class="mbtn ghost" onclick="transferDoingToMisc()">→ Als Sonstiges vormerken</button>
+      <button class="mbtn ghost" onclick="transferDoingToComment()">→ Als Kommentar vormerken</button>
+      <button class="mbtn" onclick="transferDoingToContext()">→ Als Beschreibung/Kontext übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   DATEN-SCHICHT
+   - SNAPSHOT_DATE: der Tag für den dieser Plan gilt (fix, bewusst)
+   - TASKS: Originaldaten aus Todoist (Snapshot)
+   - changes: zentrales Objekt aller Nutzer-Änderungen, in localStorage
+   ============================================================ */
+
+const SNAPSHOT_DATE='2026-05-17';
+const SNAPSHOT_BUILT='2026-05-16 18:10';
+
+const DEFAULT_TASKS=[
+  {
+    "id": "arbeit-001-850287c4",
+    "p": "p2",
+    "t": "Konzept_Eiligkeiten — 1+ Ticket ohne überfälligen Stahl-LPST besprechen",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Konzept-Eiligkeiten"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "Frage: Kann ein 1+ Ticket geöffnet werden, obwohl Stahl-LPST noch nicht überfällig ist, um Terminvorziehen zu ermöglichen?\nHintergrund: Wenn der Stahl-LPST nicht überfällig ist, kann kein aktives 1+ Ticket geöffnet werden — damit können wir den Stahl nicht eilig machen.\nKlären: Systemisch gesperrt oder Prozess-Workaround möglich?\nAnsprechpartner bisher: Andreas Link (Link Operations), Lutz (zuständig lt. Andreas)",
+    "mail": false
+  },
+  {
+    "id": "arbeit-002-9edb7de5",
+    "p": "p2",
+    "t": "E-Mail an Dagmar, Mustafa, Christian — Teampostfach sinnvoll? Wenn ja, wofür?",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "Impuls kam von Mustafa (E-Mail 06.05.). Einschätzung des Teams einholen: Brauchen wir ein Teampostfach und für welche Fälle wäre es sinnvoll?",
+    "mail": true
+  },
+  {
+    "id": "arbeit-003-ec44a1f5",
+    "p": "p1",
+    "t": "Jeanette Preuß antworten — grünes Licht für Streichung Kleinstkunden TK-Kreis",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Sachstand:**\nTK-Kreis (Gorek/Bade) hat 63 Kleinstkunden (<5.000 t) zur Streichung vorgeschlagen. Vertrieb einverstanden.\n\n**Update 16.05.26:**\nThomas Kabitzke hat geantwortet — er sieht kein Problem darin, die Kleinstkunden zu streichen. Keine Bauchschmerzen.\n\n**Nächster Schritt:**\nGrünes Licht an Jeanette Preuß geben.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-004-3172aac0",
+    "p": "p4",
+    "t": "DOR Wird im Papa",
+    "due": "2026-06-01",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Dominik_Ortmann"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "",
+    "mail": false
+  },
+  {
+    "id": "arbeit-005-fad9ca26",
+    "p": "p2",
+    "t": "Rudolf abwarten — HR-Rückmeldung an Steph",
+    "due": "2026-05-20",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Steph"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "Mail an Steph am 13.05. raus. Warte jetzt auf Rudolf, ob HR auf ihn zugekommen ist. Sobald Rückmeldung da → Steph informieren.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-006-a4ed3781",
+    "p": "p1",
+    "t": "Gerritzmann einladen otd",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "",
+    "mail": true
+  },
+  {
+    "id": "arbeit-007-6f310d96",
+    "p": "p1",
+    "t": "Alex anrufen — Birgit: Altersbrücke nicht möglich, nächste Schritte besprechen",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Alexander-Bade",
+      "Arbeit",
+      "Telefon"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nBirgit hätte regulär abgebaut werden sollen — das ist schiefgelaufen. Regulärer Abbau nicht mehr möglich, Altersbrücke wurde geprüft.\n\n**Update 14.05.26:**\nTelefonat mit Steph: Altersbrücke kommt für Birgit nicht in Frage — sie ist zu jung.\n\n**Nächster Schritt:**\nAlex telefonisch informieren — Sachstand erklären und nächste Schritte gemeinsam besprechen.",
+    "mail": false
+  },
+  {
+    "id": "arbeit-008-fca2f794",
+    "p": "p2",
+    "t": "Ausbau SM Color — Daniel Schäfer + Supplie ansprechen",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "JF-SPO"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Vorgeschichte:**\nFrage bei Dörper platziert: Was macht Bücken mit seiner freien Zeit?\nAntwort war bis Di. 05.05. erwartet.\n\n**Neuer Stand (gestern):**\nMit Sven telefoniert — er wollte sich die Tage melden.\n\n**Next Step:**\nAuf Rückmeldung von Sven warten, dann Daniel Schäfer + Supplie ansprechen.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-009-3a13914c",
+    "p": "p1",
+    "t": "Excel Startpunkt OTD aktualisieren",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "",
+    "mail": false
+  },
+  {
+    "id": "arbeit-010-27306c79",
+    "p": "p4",
+    "t": "Ppt chat GPT Layout",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "https://chatgpt.com/c/6a025514-fc58-83eb-8ba2-93366c411277",
+    "mail": false
+  },
+  {
+    "id": "arbeit-011-f582bd3f",
+    "p": "p2",
+    "t": "Marc Machan ansprechen — Eskalationsweg Venerwara klären",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Marc-Machan"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nEskalation Kundin Venerwara, Material 0,70 x 1725. Eskalation ist erstmals über Christian Gasse an Hüseyin herangetragen worden — nicht über den richtigen Kanal.\n\n**Problem:**\nEskalationen dieser Art müssen frühzeitig und direkt eskaliert werden, nicht über Umwege.\n\n**Nächster Schritt:**\nIntern mit Marc Machan sprechen: Sicherstellen, dass Kontext bei Eskalationen vollständig geliefert wird und der Eskalationsweg künftig stimmt.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-012-a8e38367",
+    "p": "p1",
+    "t": "Alex Antwort abwarten — Startpunkt OTD / zweite rote Ampel",
+    "due": "2026-05-18",
+    "time": "10:00",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nAls Maßnahme OTD ist die Abschaffung der zweiten roten Ampel eingetragen. Wird aber nicht abgeschafft — stattdessen wird der Prozess dort optimiert.\n\n**Stand 13.05.:**\nTeams-Nachricht an Alex raus: Hinweis auf falsche Maßnahmenformulierung. Frage: Kann man das direkt anpassen oder sind im Hintergrund Synchronisierungen nötig?\n\n**Nächster Schritt:**\nAntwort Alex abwarten → Maßnahme entsprechend korrigieren.",
+    "mail": true
+  },
+  {
+    "id": "6gf4QRMH526wX299",
+    "p": "p1",
+    "t": "Alex Antwort abwarten — Meetingstruktur neuer Planungsbereich",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nNach Teammeeting 13.05. — drei bisherige Planungsbereiche (Auto, Industrie, Töchter) werden zusammengeführt.\n\nBeschlossene Meetingstruktur (Testlauf):\n- Wöchentliche operative Termine: getrennt für Marktteam und Konsolidierungsteam\n- Plannerboard: 3x monatlich 30 Min. + 1x monatlich 60-90 Min.\n- Demand Steuerkreis wird perspektivisch abgelöst\n\nOffene Punkte:\n- Reicht Ingo Beuck als Sales-Vertretung oder alle Sales-TKs?\n- KOP mit dazunehmen?\n- Serientermine fixieren\n\nStand 13.05.:\nMail an Alex raus — kurze Info + Frage zu Sales-Vertretung und Sales-Leitungsrunde.\n\n**Update 16.05.26:**\nParallel: Ingo Beuck direkt fragen ob er zum erweiterten Plannerboard-Kreis dazukommen möchte. Separater Task angelegt.**Analysieren der Todoist-Aufgabe**Ich plane, die angegebene Todoist-URL zu interpretieren, um herauszufinden, ob ich den Inhalt abrufen oder in eine To-Do-Liste umwandeln kann, indem ich interne Daten durchsuche.\nIch kann den Todoist-Link selbst **nicht öffnen/auslesen**. Du kannst ihn aber nutzen: [Todoist-Aufgabe: Alex Antwort abwarten — Meetingstruktur neuer Planungsbereich](https://todoist.com/app/task/alex-antwort-abwarten-meetingstruktur-neuer-planungsbereich-6gf4QRMH526wX299.)\n\n16.05.25\n**Enterprise-Kontext dazu gefunden (passt 1:1 zum Task):**  \nDu hast am **13.05.2026** eine Mail [Neue Meetingstruktur Planungsbereich — kurze Info und Frage an dich](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem&EntityRepresentationId=8cbfa0fe-e943-4a06-b55f-cbd06fadedb2) an [Bade, Alexander](https://www.office.com/search?q=Bade%2c+Alexander&EntityRepresentationId=44367700-4189-4bc0-9a46-528c47d5a901) geschickt – genau mit der Bitte um Rückmeldung/Entscheidung. [1](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n### Offene Punkte aus deiner Mail an [Bade, Alexander](https://www.office.com/search?q=Bade%2c+Alexander&EntityRepresentationId=44367700-4189-4bc0-9a46-528c47d5a901) (das ist „Antwort abwarten“)\n- Teilnehmerkreis für den **monatlichen 60–90 Min. Termin zur V+E-Abstimmung**: Reicht **[Beuck, Ingo](https://www.office.com/search?q=Beuck%2c+Ingo&EntityRepresentationId=f0183b12-5337-4536-969c-3369141c80bc) als Sales-Vertretung** oder sollen **alle Sales-TKs** dabei sein? [1](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)  \n- Soll **COP** mit in den Termin? [1](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)  \n- Zielbild: Im monatlichen Plannerboard die **komplette V+E verabschieden**. [1](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n### Passende Unterlage, falls du sie direkt mitschicken willst\nDu hast eine PPTX [20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx](https://steeleurope-my.sharepoint.com/personal/hueseyin_kapsuk_thyssenkrupp-steel_com/_layouts/15/Doc.aspx?sourcedoc=%7BBA9A126A-DF31-4CD7-8566-E7AD0AF12105%7D&file=20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx&action=edit&mobileredirect=true&DefaultItemOpen=1&EntityRepresentationId=fe684fe8-368d-45fd-ba19-adef87ac1bd3) mit der „New Planning – Meeting- und Entscheidungsstruktur“ (Infoboard / interne Steuerung / Plannerboard; Leads & Teamrunden). [2](https://steeleurope-my.sharepoint.com/personal/hueseyin_kapsuk_thyssenkrupp-steel_com/_layouts/15/Doc.aspx?sourcedoc=%7BBA9A126A-DF31-4CD7-8566-E7AD0AF12105%7D&file=20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx&action=edit&mobileredirect=true&DefaultItemOpen=1)\n\n---\n\n## Nächster sinnvoller Schritt (konkret)\n**1 Follow-up an Alex** (kurz, entscheidungsorientiert) – Entwurf (ohne Signatur, duzen):\n\nBetreff: Re: Neue Meetingstruktur Planungsbereich – Entscheidung Teilnehmerkreis V+E\n\nText:  \n> Hallo Alex,  \n> kurzer Reminder zu meiner Frage: Für den monatlichen 60–90 Min.-Termin zur finalen V+E-Abstimmung – reicht [Beuck, Ingo](https://www.office.com/search?q=Beuck%2c+Ingo&EntityRepresentationId=f0183b12-5337-4536-969c-3369141c80bc) als Sales-Vertretung oder sollen alle Sales-TKs dabei sein? Und sollen wir COP dazunehmen?  \n> Ziel wäre, dass wir in dem Termin die komplette V+E verabschieden.  \n> Danke dir für ein kurzes Go/No-Go.\n\n(Wenn du willst: „Anbei die 1-Seiter-Folie zur Meeting-/Entscheidungsstruktur.“ → dann [20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx](https://steeleurope-my.sharepoint.com/personal/hueseyin_kapsuk_thyssenkrupp-steel_com/_layouts/15/Doc.aspx?sourcedoc=%7BBA9A126A-DF31-4CD7-8566-E7AD0AF12105%7D&file=20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx&action=edit&mobileredirect=true&DefaultItemOpen=1&EntityRepresentationId=fe684fe8-368d-45fd-ba19-adef87ac1bd3) anhängen.) [1](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwC23T0HuTCrSbv278yjalEyAAAAAV9eAADOcC7IlIzDR7OHa8I13i0zAAUWmLQ0AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)[2](https://steeleurope-my.sharepoint.com/personal/hueseyin_kapsuk_thyssenkrupp-steel_com/_layouts/15/Doc.aspx?sourcedoc=%7BBA9A126A-DF31-4CD7-8566-E7AD0AF12105%7D&file=20260430_hka_MTF_MTO_PLANUNG_Meetingstruktur.pptx&action=edit&mobileredirect=true&DefaultItemOpen=1)\n\n---\n\nWenn du mir sagst, **ob Alex schon geantwortet hat**, formuliere ich dir alternativ direkt die **Antwort/Umsetzung** (Einladungstext + Teilnehmerliste-Logik) – ansonsten bleibt’s beim Follow-up oben.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-014-6ef9b597",
+    "p": "p2",
+    "t": "Dagmar fragen — wie macht sie die Dokumentation?",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "",
+    "mail": true
+  },
+  {
+    "id": "arbeit-015-85744b14",
+    "p": "p1",
+    "t": "PKM-Struktur aufbauen — Wissen, Kontext und operative Infos systematisch ablegen",
+    "due": "2026-05-19",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nAktuell fehlt ein konsequentes System für nicht-aufgabenbezogenes Wissen und Kontext. Drei Informationstypen müssen abgedeckt werden:\n1. Ereignis-Extrakte (z.B. Planungsgespräch-Zusammenfassungen aus NotebookLM)\n2. Flüchtige operative Infos (z.B. Richter meldet 10k ab, 50k aus Produktion kürzen)\n3. Hintergrundwissen (Strukturen, Zusammenhänge, Entscheidungen ohne direkten Task-Bezug)\n\n**Beschlossener Ansatz (3 Ebenen):**\n- **Todoist** → Tasks + operativer Kontext\n- **OneNote** → Gesprächsextrakte + Hintergrundwissen (z.B. NotebookLM-Extrakte direkt rein)\n- **Outlook-Ordner** → Mails mit Wissenswert, getaggt mit Kategorie „📚 Wissen“\n\n**Hochrechnungen — Struktur:**\nEin Stammprojekt „Hochrechnungen“ mit Unterprojekten pro Zyklus (HR Mai 2026, HR Juni 2026 etc.).\nPro Zyklus: Kontext-Task mit Besonderheiten + Standard-Checkliste + Historienerhalt durch Archivierung.\n\n**Nächste Schritte:**\n- OneNote-Struktur anlegen (pro Thema/Kunde/Prozess eine Seite)\n- Outlook-Kategorie „📚 Wissen“ einrichten\n- Todoist-Stammprojekt „Hochrechnungen“ mit erster Vorlage aufbauen\n- Vorlage für wiederkehrende Hochrechnungs-Tasks definieren",
+    "mail": false
+  },
+  {
+    "id": "arbeit-016-ecf5ac76",
+    "p": "p1",
+    "t": "Pascal Laux Antwort abwarten — Bullet Points TKMC Rückmeldung",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Alexander-Bade",
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nAlex (Bade) hat Pascal Laux (thyssenkrupp Management Consulting GmbH, tkMC) angeschrieben mit der Anfrage: Bullet Points warum wir TKMC brauchen.\n\n**Kontext aus Mail (30.04.26):**\nAlex bat um eine schriftliche Anfrage mit Zielsetzung. Hintergrund:\n- Methodische Führung in der Umsetzung (One Planning braucht strukturierte Begleitung)\n- Schwächen und Strukturdefizite sichtbar machen (Grauzonen, Doppelzuständigkeiten, Schnittstellenprobleme)\n- Blinde Flecken adressieren (historische Annahmen, Bereichslogiken, ungelöste Konflikte)\n- Klarheit erzwingen (Verantwortungen, Entscheidungsrechte, Governance, Schnittstellen)\n- Sicherstellen dass echte Integration entsteht (belastbare, transparente, steuerungsfähige Planung)\n\nZiel: 1 FTE + etwas Kapazität, die im Idealfall zwischen Funktionskonzept mitgearbeitet hat.\n\n**Stand 30.04.26:**\nPascal Laux hat das Thema an Rene und Robin weitergegeben — kommen zeitnah mit Update.\n\n**Nächster Schritt:**\nAntwort von Rene/Robin über Pascal Laux abwarten.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-017-64690335",
+    "p": "p2",
+    "t": "Regelungen & Prozesse dokumentieren — Checklisten anlegen (Dienstreise, Bestellprozess etc.)",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Ziel:**\nRegelwerke und Prozesse die regelmäßig gebraucht werden aber schwer im Kopf zu behalten sind, einmalig strukturiert niederschreiben.\n\n**Format:** OneNote (Section \"Regelungen & Prozesse\") oder Todoist-Vorlagen mit Subtasks\n\n**Erste Themen:**\n- Dienstreise — worauf muss ich achten?\n- Bestellprozess\n- Eskalationsweg\n- Genehmigungen",
+    "mail": false
+  },
+  {
+    "id": "arbeit-018-cb0755e9",
+    "p": "p2",
+    "t": "Status klären — TKMPE Stuttgart, geplante IA ab Jan 2026 (O5)",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Alexander-Bade",
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nEs gibt Hinweise dass TKMPE Stuttgart ab Januar 2026 eine Inhouse-Anlage (IA) mit O5 aufbauen will.\n\n**Aktueller Stand:**\nKeine bestätigte Information. Letzte Rückmeldung von Alexander Bade: „Derzeit kein neuer Stand, evtl. Infos in den nächsten Monaten.“\n\n**Ziel:**\nGezielte Statusklärung: Ob und wann belastbare Informationen vorliegen und ob dies Auswirkungen auf Planung / ODM / Sales hat.\n\n**Nächster Schritt:**\nAlex Bade erneut ansprechen oder Wiedervorlage setzen bis belastbare Infos vorliegen.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-019-1ec0a7bb",
+    "p": "p2",
+    "t": "BLT-Altrückstand — AMZ/FST-Logik klären und Zielbild umsetzen",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Kernfrage:**\nWas passiert, wenn ein BLT-Altrückstand nur im AMZ nach vorne geschoben wird – und wie wirkt das auf FST?\n\n**Kernaussage:**\nAMZ-Verschiebung verschiebt die Darstellung, nicht die physische Situation. FST bleibt unberührt sofern keine FST-Übernahme in den BLT erfolgt → verschobene Transparenz, kein realer Abbau.\n\n**Merksatz:** «AMZ verschiebt die Wahrheit – FST erklärt sie.»\n\n**Zusammenspiel BLT / AMZ / FST (Quelle: Andreas Link):**\n- Mengen die per AMZ geschoben werden sind nicht mehr im aktuellen LPST-Rückstand, sondern in den Folgewochen\n- LPST-Rückstände (z.B. 10.077 t) enthalten keine per AMZ verschobenen Mengen\n- Quelle 1: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAUWmKdUAAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n**Rolle der FST:**\n- FST-Übernahme in BLT = Mechanismus um relevante Rückstände fachlich korrekt in die Zukunft zu terminieren\n- FST grenzt nicht „echte“ Rückstände sauber ab – im Gegensatz zu reinem AMZ-Schieben\n- Unterschied: AMZ = technische/planerische Verschiebung | FST = fachlich abgestimmte Terminlogik\n- Quelle 2: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAStMsj7AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n- Quelle 3: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAUWmGGYAAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n**Konsequenzen wenn nur AMZ genutzt wird:**\n- Kennzahlen werden geglättet obwohl keine reale Verbesserung stattfindet\n- Altrückstände verschwinden aus der Sicht, bleiben aber faktisch bestehen\n- ODM, Planung und SM arbeiten mit unterschiedlichem Bild derselben Aufträge\n- Quelle 4: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAStMtTjAAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n**Zielbild:**\n- Keine Vorne-Schieben-Logik allein über AMZ\n- Entweder: FST sauber übernehmen (regelmäßig) ODER Altrückstand bewusst sichtbar lassen um echten Abbau zu steuern",
+    "mail": true
+  },
+  {
+    "id": "arbeit-020-22aaf911",
+    "p": "p2",
+    "t": "Kai Suelmann — IA-Überlast-Analyse einfordern (offen seit 04/2026)",
+    "due": "2026-05-22",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Kai-Suelmann",
+      "Warten-auf"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nDu hast am 15.04.2026 offiziell eine IA-Überlast-Analyse bei Kai Suelmann angefragt.\n\n**Deine Anfrage (15.04.2026):**\n- Wahrnehmung: Mengen bleiben trotz Priorisierung vor den IA stehen\n- Fragen: Gibt es eine Datensicht auf den Verlauf der IA-Überlast? Verschlechterung erkennbar? Konkrete Maßnahmen zur Reduzierung bekannt?\n- Klarstellung: Falls nein → Thema strukturiert neu aufsetzen\n\n**Kais Antwort (17.04.2026):**\n- Analyse noch nicht abgeschlossen\n- Kein belastbarer Stand verfügbar\n- Wird noch eine Zeit dauern\n- Verweis an Lubawski, Carsten für evtl. Zwischenfeedback\n\n**Beteiligte:**\n- Kai Suelmann (Antwortgeber)\n- Alexander Bade (CC)\n- Mike Gallace (CC)\n- Lubawski, Carsten (Zwischenfeedback)\n\n**Status:** Keine gelieferte Analyse, keine Maßnahmen — offener Punkt seit April 2026.\n\n**Quelle:** [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAUWmKd3AAA%3d&exvsurl=1&viewmodel=ReadMessageItem)",
+    "mail": true
+  },
+  {
+    "id": "arbeit-021-17d31eeb",
+    "p": "p2",
+    "t": "Dominik Ortmann — Rückmeldung einfordern, Totbestand Skoda DC06+ZE",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit",
+      "Dominik_Ortmann",
+      "Warten-auf"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Zusammenfassung:**\nDer Totbestand Skoda (DC06+ZE) ist real und entstand, weil das Bedarfsende seit Nov 2025 im System sichtbar war, ohne Kundenkommunikation zum Auslauf und ohne Greifen des Streichautomaten. Aktuell wird noch eine interne Umbindung geprüft; finale Rückmeldung von Dominik steht aus.\n\n**Artikel:** DC06+ZE | Abmessung: 0,7 × 1600 | Kunden-MatNr: ECE 150 711 20 | VBM: ca. 417 t | Kunde: Skoda Auto a.s.\n\n**Chronologie:**\n\n13.04.2026 — Initiale Eskalation Hüseyin an Dominik Ortmann (Cc: Holger Rosorius, Andrea Hübel): Fehlinterpretation oder echtes Thema?\nQuelle 1: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAUWmK8vAAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n\n23.04.2026 — Rückmeldung Dominik (nach Rücksprache Sales + Dörper):\n- „Wir haben hier ein Thema.“\n- Ende der Bedarfe seit November 2025 in KW 17 sichtbar\n- Keine Kundeninfo zum Auslauf → Artikel lief weiter über Dispoparameter „Normal“\n- MWB ca. 100–120 t, zugesicherte RW 4 Wochen, KZ_LB statisch\n- Streichautomat griff nicht (Mengen zu weit fortgeschritten)\n\n29.–30.04.2026 — Vertiefung:\n- Dörper: IHS-Daten haben Modell-Auslaufdaten, aber nur artikelgenau nutzbar. Ohne Forecast >12 Wochen bleibt nur Kundenrückfrage.\nQuelle 2: [Outlook](https://outlook.office365.com/owa/?ItemID=AAMkADBiMzQwNzNmLTI0M2QtNGM4NC1hODgwLWRhNzcwYWNkMGZhZQBGAAAAAAB67zaHthmjT4f04oJzRKS3BwDOcC7IlIzDR7OHa8I13i0zAAI%2fleWSAADOcC7IlIzDR7OHa8I13i0zAAUWmK8GAAA%3d&exvsurl=1&viewmodel=ReadMessageItem)\n- Dominik 30.04.: noch keine finale Klärung, Hoffnung auf Korrektur nach unten (Skoda Abrufprobleme), Sales + Dominik prüfen interne Umbindung\n\n**Aktueller Status:**\nLetzter Stand 30.04.2026 — Ergebnis Umbindungsprüfung offen, Klarheit ob/was Skoda noch abruft offen.\nOneNote-Vermerk KW 16/17: Rückantwort zu Skoda-Totbestand nicht erhalten.\nQuelle 3 (OneNote): https://steeleurope-my.sharepoint.com/personal/hueseyin_kapsuk_thyssenkrupp-steel_com/_layouts/15/Doc.aspx?action=edit&mobileredirect=true&wdorigin=Sharepoint&DefaultItemOpen=1&sourcedoc={361a601a-d5db-41a7-9d81-8a65433ad7de}&wd=target%28/Personal%202.one/%29&wdpartid={f9a5a630-a94a-07cf-3010-0ab24d2868f7}{1}&wdsectionfileid={38feca8a-61d9-42b0-93b9-9d3c43774834}",
+    "mail": true
+  },
+  {
+    "id": "arbeit-022-6b26e581",
+    "p": "p2",
+    "t": "Personalnotizen in OneNote auf neuen Standard migrieren — alle Mitarbeiterseiten durchgehen",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Ziel:**\nAlle Personal-Notizen in OneNote sollen unabhängig vom Abschnitt eindeutig auffindbar, zuordenbar und maschinenlesbar sein.\n\n**Verbindlicher Standard:**\n\n**Seitentitel (Pflicht):**\n`<Vorname Nachname> – <Seitentyp>`\nBeispiele: `Mustafa Acar – Personalübersicht`, `Marc Machan – Erwartungen`\n→ Name MUSS immer vorne stehen.\n\n**Pflicht-Header im Seiteninhalt (oberste Zeilen):**\n```\n#Personal\n#Mitarbeiter\nName: [Vorname Nachname]\nBereich: [Bereich]\nTyp: [Seitentyp]\nStatus: aktiv\n```\n\n**Erlaubte Seitentypen (nur diese):**\n- Personalübersicht\n- Feedback\n- Entwicklung\n- Gespräch\n- Historie\n- Hinweise\n\n**Checkliste vor dem Speichern:**\n- Steht der Name im Titel?\n- Steht #Personal ganz oben?\n- Ist der Seitentyp eindeutig?\n- Würde jemand Fremdes die Seite finden?\n\n**Merksatz:**\nAbschnitte sind für Menschen. Titel + Textmarker sind für Maschinen.\n\n**Nächster Schritt:**\nMit Claude gemeinsam jede einzelne Personalnotiz durchgehen und auf neues Format migrieren.",
+    "mail": false
+  },
+  {
+    "id": "arbeit-023-070b33bf",
+    "p": "p1",
+    "t": "Copilot Agent entwickeln — planungsrelevante Infos strukturiert in OneNote ablegen",
+    "due": "2026-05-20",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "**Hintergrund:**\nAls Head of Sales Planning & Order Management ist es wichtig, planungsrelevante Informationen und Ereignisse des Alltags nachzuhalten und im Überblick zu behalten.\n\n**Ziel:**\nEinen Copilot Agent entwickeln (Pendant zu Custom GPT bei ChatGPT) der:\n1. E-Mails oder E-Mail-Schnipsel entgegennimmt\n2. So lange Rückfragen stellt bis klar ist was relevant ist und wohin es gehört\n3. Den Inhalt strukturiert in OneNote ablegt — mit allen Metadaten die Copilot später für die Suche braucht\n4. So dass Copilot bei späterer Frage direkt und präzise antworten kann\n\n**Offene Fragen zu klären:**\n- Wie erstellt man einen Copilot Agent?\n- Welche OneNote-Struktur ist maschinenlesbar (Titel + Textmarker, nicht nur Abschnittslogik)?\n- Wie stellt man sicher dass Copilot die abgelegten Inhalte auch findet?\n- Abgrenzung: Was ist planungsrelevant, was nicht?\n\n**Kontext:**\nDieser Workflow ist Teil des größeren Projekts KI-Workflow & Kontext.",
+    "mail": false
+  },
+  {
+    "id": "arbeit-024-89c8f75b",
+    "p": "p4",
+    "t": "Copilot beantragen",
+    "due": "",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "",
+    "mail": true
+  },
+  {
+    "id": "arbeit-025-eeb3a1c5",
+    "p": "p2",
+    "t": "Supply Analyzer — prüfen ob Mehrfachauswahl möglich ist",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "Im Supply Analyzer prüfen, ob inzwischen eine Mehrfachauswahl / Mehrfachselektion (z.B. mehrere Artikel/Cluster gleichzeitig) möglich ist und wie diese genutzt werden kann.\n\nErgebnis dokumentieren (Ja/Nein, ggf. Vorgehen oder Einschränkungen).",
+    "mail": false
+  },
+  {
+    "id": "arbeit-026-5e415fcf",
+    "p": "p2",
+    "t": "eSIM für Arbeitshandy bestellen — über eShop",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "1. eShop öffnen\n2. eSIM für Arbeitshandy auswählen und bestellen",
+    "mail": false
+  },
+  {
+    "id": "arbeit-027-72bd5ffa",
+    "p": "p2",
+    "t": "Ingo Beuck fragen — Teilnahme erweiterter Plannerboard-Kreis",
+    "due": "2026-05-18",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "Ingo Beuck direkt fragen ob er am monatlichen 60-90 Min. Plannerboard-Termin (V+E-Abstimmung erweiterter Kreis) teilnehmen möchte — unabhängig von Alex' Antwort.",
+    "mail": true
+  },
+  {
+    "id": "arbeit-028-3b8448f0",
+    "p": "p2",
+    "t": "Co-Pilot einrichten",
+    "due": "2026-05-20",
+    "time": "",
+    "lb": [
+      "Arbeit"
+    ],
+    "pr": "💼 Arbeit",
+    "d": "ChatGPT-Kontext: [ChatGPT](https://chatgpt.com/c/6a08b3b7-337c-83eb-9436-85767a2b4e32)",
+    "mail": true
+  }
+];
+
+let TASKS=[];
+
+const STORE='arbeit-dashboard::'+SNAPSHOT_DATE;
+const STORE_TASKS='arbeit-dashboard-tasks::'+SNAPSHOT_DATE;
+const STORE_DOING='arbeit-dashboard-doing::'+SNAPSHOT_DATE;
+const PERSONS=['Sibel','Leyla','Keyhan','Mike','Abla'];
+const pl={p1:'P1 HOCH',p2:'P2 MITTEL',p3:'P3 NIEDRIG',p4:'P4'};
+const plShort={p1:'P1',p2:'P2',p3:'P3',p4:'P4'};
+
+/* changes: { taskId: { done?:bool, due?:str, prio?:str, ctx?:str, labelsAdd?:string[], misc?:str, comment?:str } }
+   Nur Felder die wirklich vom Original abweichen landen hier. */
+let changes={};
+let doing={};
+let activeDoingId=null;
+
+function loadTasks(){
+  try{
+    const raw=localStorage.getItem(STORE_TASKS);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length>0){TASKS=parsed;return;}
+    }
+  }catch(e){console.error('Task-Laden fehlgeschlagen',e);}
+  TASKS=JSON.parse(JSON.stringify(DEFAULT_TASKS));
+}
+function saveTasks(){
+  try{localStorage.setItem(STORE_TASKS,JSON.stringify(TASKS));}
+  catch(e){console.error('Task-Speichern fehlgeschlagen',e);}
+}
+
+function loadChanges(){
+  try{const raw=localStorage.getItem(STORE);changes=raw?JSON.parse(raw):{};}
+  catch(e){changes={};}
+}
+function saveChanges(){
+  try{localStorage.setItem(STORE,JSON.stringify(changes));}
+  catch(e){console.error('localStorage Fehler',e);}
+}
+function cleanupChange(id){
+  if(changes[id]&&Object.keys(changes[id]).length===0)delete changes[id];
+}
+function escHtml(s){
+  return String(s??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));
+}
+function linkifyEscaped(s){
+  return escHtml(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
+/* Eine Änderung setzen. Wenn der neue Wert == Originalwert, Feld wieder entfernen. */
+function setChange(id,field,value,original){
+  if(!changes[id])changes[id]={};
+  if(value===original||value===''&&(original===''||original==null)){
+    delete changes[id][field];
+    cleanupChange(id);
+  } else {
+    changes[id][field]=value;
+  }
+  saveChanges();
+  refreshStats();
+}
+
+/* Effektiver Wert = Original, ueberlagert von changes */
+function eff(task){
+  const c=changes[task.id]||{};
+  return {
+    id:task.id,
+    t:task.t,
+    pr:task.pr,
+    lb:task.lb,
+    time:task.time,
+    d:task.d,
+    done:c.done===true,
+    due:c.due!==undefined?c.due:task.due,
+    p:c.prio!==undefined?c.prio:task.p,
+    ctxAdd:c.ctx!==undefined?c.ctx:'',
+    labelsAdd:Array.isArray(c.labelsAdd)?c.labelsAdd:[],
+    misc:c.misc!==undefined?c.misc:'',
+    comment:c.comment!==undefined?c.comment:''
+  };
+}
+function isChanged(id){return !!changes[id]&&Object.keys(changes[id]).length>0;}
+
+/* ============================================================
+   UI-STATE
+   ============================================================ */
+let hideDone=false,af='all',sq_='';
+
+const TD=new Date(SNAPSHOT_DATE);
+function fd(s){if(!s)return'';const d=new Date(s.split('T')[0]);const df=d-TD;if(df<0)return Math.ceil(df/86400000)*-1+'T überfällig';if(df===0)return'Plantag';if(df===86400000)return'+1 Tag';return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});}
+function isOD(s){if(!s)return false;return new Date(s.split('T')[0])<TD;}
+function isPlanday(s){if(!s)return false;return new Date(s.split('T')[0]).getTime()===TD.getTime();}
+function isPerson(t){return t.lb.some(l=>PERSONS.includes(l));}
+function isHome(t){return t.lb.includes('Zuhause');}
+function isWalk(t){return t.lb.includes('Walken');}
+function isAny(t){return t.lb.includes('Anywhere');}
+function labelClass(l){
+  const s=String(l||'').toLowerCase();
+  if(s==='arbeit')return'home';
+  if(s.includes('warten'))return'walk';
+  if(s.includes('alexander')||s.includes('dominik')||s.includes('kai')||s.includes('marc')||s.includes('steph')||s.includes('mustafa')||s.includes('pascal')||s.includes('jeanette')||s.includes('ingo'))return'person';
+  return'';
+}
+
+function isWaitingTask(t){
+  const labels=(t.lb||[]).map(l=>String(l).toLowerCase());
+  const title=String(t.t||'').toLowerCase();
+  return labels.some(l=>l.includes('warten'))||title.includes('abwarten')||title.includes('einfordern')||title.includes('rückmeldung einfordern');
+}
+function isAlexTask(t){
+  const labels=(t.lb||[]).map(l=>String(l).toLowerCase());
+  const title=String(t.t||'').toLowerCase();
+  return labels.some(l=>l.includes('alexander'))||title.includes('alex');
+}
+
+
+/* erweiterte Suche: Titel, ID, Beschreibung, Labels, Projekt, Prio, Person */
+function matchesSearch(t){
+  if(!sq_)return true;
+  const e=eff(t);
+  const hay=[t.t,t.id,t.d,t.pr,plShort[e.p],pl[e.p],...t.lb,...e.labelsAdd,e.misc,e.comment].join(' ').toLowerCase();
+  return hay.includes(sq_);
+}
+function flt(t){
+  const e=eff(t);
+  const mf=(()=>{
+    if(af==='all')return true;
+    if(af==='p12')return e.p==='p1'||e.p==='p2';
+    if(af==='p1')return e.p==='p1';
+    if(af==='waiting')return isWaitingTask(t);
+    if(af==='alex')return isAlexTask(t);
+    if(af==='mail')return t.mail===true;
+    if(af==='changed')return isChanged(t.id);
+    return true;
+  })();
+  return mf&&matchesSearch(t);
+}
+
+function refreshStats(){
+  const vis=TASKS.filter(t=>flt(t));
+  const open=vis.filter(t=>!eff(t).done);
+  document.getElementById('st').textContent=open.length;
+  document.getElementById('s1').textContent=open.filter(t=>{const p=eff(t).p;return p==='p1'||p==='p2';}).length;
+  document.getElementById('sh').textContent=open.filter(t=>isWaitingTask(t)).length;
+  document.getElementById('sd').textContent=TASKS.filter(t=>eff(t).done).length;
+  document.getElementById('sc').textContent=Object.keys(changes).length;
+}
+
+function apply(){render(TASKS.filter(t=>flt(t)));}
+function sf(f,btn){af=f;document.querySelectorAll('.controls .btn:not(.green)').forEach(b=>{if(b.textContent.indexOf('Sync')<0&&b.textContent.indexOf('Daten')<0)b.classList.remove('active');});btn.classList.add('active');apply();}
+function sq(v){sq_=v.toLowerCase().trim();apply();}
+function toggleHideDone(btn){hideDone=!hideDone;btn.classList.toggle('active',hideDone);apply();}
+
+/* ============================================================
+   AKTIONEN — alle schreiben in changes
+   ============================================================ */
+function actDone(id,checked){
+  const orig=TASKS.find(t=>t.id===id);
+  setChange(id,'done',checked?true:false,false);
+  // done:false wieder entfernen wenn unchecked
+  if(!checked&&changes[id]){delete changes[id].done;if(Object.keys(changes[id]).length===0)delete changes[id];saveChanges();}
+  apply();
+}
+function actDue(id,val){
+  const orig=TASKS.find(t=>t.id===id);
+  setChange(id,'due',val,orig.due);
+  apply();
+}
+function actPrio(id,val){
+  const orig=TASKS.find(t=>t.id===id);
+  setChange(id,'prio',val,orig.p);
+  apply();
+}
+function actCtx(id,val){
+  setChange(id,'ctx',val.trim(),'');
+}
+function actMisc(id,val){
+  setChange(id,'misc',val.trim(),'');
+}
+function actComment(id,val){
+  setChange(id,'comment',val.trim(),'');
+}
+function parseLabels(val){
+  return [...new Set(String(val||'')
+    .split(/[\s,;]+/)
+    .map(x=>x.trim().replace(/^@+/,''))
+    .filter(Boolean))];
+}
+function actLabels(id,val){
+  const task=TASKS.find(t=>t.id===id);
+  if(!task)return;
+  const existing=new Set((task.lb||[]).map(x=>x.toLowerCase()));
+  const labels=parseLabels(val).filter(l=>!existing.has(l.toLowerCase()));
+  if(!changes[id])changes[id]={};
+  if(labels.length===0){
+    delete changes[id].labelsAdd;
+    cleanupChange(id);
+  }else{
+    changes[id].labelsAdd=labels;
+  }
+  saveChanges();
+  refreshStats();
+}
+function actNoteInput(id,el){
+  const mode=el.dataset.mode||'ctx';
+  if(mode==='labels')actLabels(id,el.value);
+  else if(mode==='misc')actMisc(id,el.value);
+  else if(mode==='comment')actComment(id,el.value);
+  else actCtx(id,el.value);
+}
+function setNoteMode(id,mode){
+  const task=TASKS.find(t=>t.id===id);
+  if(!task)return;
+  const e=eff(task);
+  const ta=document.getElementById('note'+id);
+  const bCtx=document.getElementById('modeCtx'+id);
+  const bLbl=document.getElementById('modeLbl'+id);
+  const bMisc=document.getElementById('modeMisc'+id);
+  const bCom=document.getElementById('modeCom'+id);
+  const help=document.getElementById('noteHelp'+id);
+  if(!ta)return;
+  ta.dataset.mode=mode;
+  if(mode==='comment'){
+    ta.value=e.comment||'';
+    ta.placeholder='Kommentar/Verlauf für Todoist, z. B. Copilot-Recherche oder Arbeitsupdate…';
+    if(help)help.textContent='wird beim Sync als Todoist-Kommentar hinzugefügt; Beschreibung bleibt unverändert';
+  }else if(mode==='labels'){
+    ta.value=(e.labelsAdd||[]).join(' ');
+    ta.placeholder='Neue Labels eingeben, z. B. @Zuhause @Regen';
+    if(help)help.textContent='wird beim Sync als Todoist-Label hinzugefügt; bereits vorhandene Labels werden ignoriert';
+  }else if(mode==='misc'){
+    ta.value=e.misc||'';
+    ta.placeholder='Sonstige Anweisung, z. B. Titel prüfen, Rückfrage stellen, nicht automatisch ändern…';
+    if(help)help.textContent='wird beim Sync als sonstige Anweisung ausgegeben; Claude soll prüfen und bei Unklarheit nicht ändern';
+  }else{
+    ta.value=e.ctxAdd||'';
+    ta.placeholder='Neuer Stand — wird an die Beschreibung angehängt…';
+    if(help)help.textContent='wird beim Sync als Kontext ergänzt; bestehende Beschreibung bleibt erhalten';
+  }
+  ta.classList.toggle('mod',ta.value.trim()!=='');
+  if(bCtx)bCtx.classList.toggle('active',mode==='ctx');
+  if(bLbl)bLbl.classList.toggle('active',mode==='labels');
+  if(bMisc)bMisc.classList.toggle('active',mode==='misc');
+  if(bCom)bCom.classList.toggle('active',mode==='comment');
+}
+
+
+/* ============================================================
+   DOING-MODUS — KI-BRIEFING-FIRST
+   ============================================================ */
+function emptyDoing(){return {aiResponse:'',workNote:''};}
+function loadDoing(){try{const raw=localStorage.getItem(STORE_DOING);doing=raw?JSON.parse(raw):{};}catch(e){doing={};}}
+function saveDoing(){try{localStorage.setItem(STORE_DOING,JSON.stringify(doing));}catch(e){console.error('Doing-Speichern fehlgeschlagen',e);}}
+function getDoing(id){
+  if(!doing[id])doing[id]=emptyDoing();
+  if(doing[id].aiResponse===undefined)doing[id].aiResponse='';
+  if(doing[id].workNote===undefined)doing[id].workNote='';
+  return doing[id];
+}
+function hasDoing(id){
+  const d=doing[id];
+  if(!d)return false;
+  return !!((d.aiResponse||'').trim()||(d.workNote||'').trim());
+}
+function textToHtml(s){return escHtml(s).replace(/\n/g,'<br>');}
+function buildTaskBriefing(id){
+  const task=TASKS.find(t=>t.id===id);if(!task)return'';
+  const e=eff(task), c=changes[id]||{};
+  const lines=[];
+  lines.push('Aufgabe: '+task.t);
+  lines.push('Task-ID: '+task.id);
+  lines.push('Projekt: '+(task.pr||'—'));
+  lines.push('Priorität: '+(pl[e.p]||e.p||'—'));
+  lines.push('Fälligkeit: '+(e.due||'kein Datum')+(e.time?' · '+e.time:''));
+  lines.push('Labels: '+((task.lb||[]).concat(e.labelsAdd||[]).map(l=>'@'+l).join(' ')||'—'));
+  if((task.d||'').trim())lines.push('\nOriginal-Kontext:\n'+task.d.trim());
+  if((c.ctx||'').trim())lines.push('\nBereits vorgemerkter Kontext:\n'+c.ctx.trim());
+  if(Array.isArray(c.labelsAdd)&&c.labelsAdd.length)lines.push('\nVorgemerkte Labels: '+c.labelsAdd.map(l=>'@'+l).join(' '));
+  if((c.misc||'').trim())lines.push('\nSonstige vorgemerkte Anweisung:\n'+c.misc.trim());
+  return lines.join('\n');
+}
+function buildDoingPromptForActive(){
+  if(!activeDoingId)return'';
+  const briefing=buildTaskBriefing(activeDoingId);
+  return `Analysiere diese Arbeitstask und erstelle einen pragmatischen Bearbeitungsplan.
+
+Nutze ausschließlich den folgenden Kontext. Keine neuen Fakten erfinden. Nicht übertreiben.
+
+${briefing}
+
+Erstelle:
+1. aktuellen Arbeitsstand in 3-5 Sätzen
+2. klares Ziel der Aufgabe
+3. Done-Kriterium
+4. maximal 5 konkrete Schritte
+5. offene Punkte / Risiken
+6. Copilot-Suchauftrag: Welche Mails, Teams-Nachrichten oder Dateien sollte ich prüfen?
+7. Todoist-Update getrennt nach:
+   - Beschreibung ergänzen
+   - Kommentar hinzufügen
+
+Format: kurz, formal, arbeitsfähig. Bei Unsicherheit Rückfrage markieren.`;
+}
+function openDoing(id){
+  const task=TASKS.find(t=>t.id===id);if(!task)return;
+  activeDoingId=id;
+  const d=getDoing(id);
+  document.getElementById('doing-title').textContent='▶ Doing — '+task.t;
+  document.getElementById('doing-note').textContent='Task-ID '+id+' · KI-Briefing erzeugen, Antwort einfügen, dann bewusst in den Sync übernehmen.';
+  document.getElementById('doing-briefing').innerHTML=textToHtml(buildTaskBriefing(id));
+  document.getElementById('doing-prompt').value=buildDoingPromptForActive();
+  document.getElementById('doing-ai-response').value=d.aiResponse||'';
+  document.getElementById('doing-work-note').value=d.workNote||'';
+  document.getElementById('doing-overlay').classList.add('on');
+}
+function refreshDoingPrompt(){
+  if(!activeDoingId)return;
+  document.getElementById('doing-briefing').innerHTML=textToHtml(buildTaskBriefing(activeDoingId));
+  document.getElementById('doing-prompt').value=buildDoingPromptForActive();
+}
+function setDoingField(field,value){
+  if(!activeDoingId)return;
+  const d=getDoing(activeDoingId);
+  d[field]=value;
+  saveDoing();
+  refreshStats();
+}
+function copyDoingPrompt(btn){cpText(btn,document.getElementById('doing-prompt').value,'📋 Prompt kopieren');}
+function buildDoingContext(d){
+  const parts=[];
+  if((d.aiResponse||'').trim())parts.push('Doing-Plan / KI-Vorschlag:\n'+d.aiResponse.trim());
+  if((d.workNote||'').trim())parts.push('Eigene Kurznotiz:\n'+d.workNote.trim());
+  return parts.join('\n\n');
+}
+function transferDoingToContext(){
+  if(!activeDoingId)return;
+  const d=getDoing(activeDoingId);
+  const ctx=buildDoingContext(d);
+  if(!ctx){alert('Keine KI-Antwort oder Kurznotiz vorhanden.');return;}
+  setChange(activeDoingId,'ctx',ctx,'');
+  saveChanges();
+  apply();
+  alert('Doing-Inhalt wurde als Kontext-Ergänzung für den Sync vorgemerkt.');
+}
+function transferDoingToMisc(){
+  if(!activeDoingId)return;
+  const d=getDoing(activeDoingId);
+  const ctx=buildDoingContext(d);
+  if(!ctx){alert('Keine KI-Antwort oder Kurznotiz vorhanden.');return;}
+  setChange(activeDoingId,'misc','Doing-Plan prüfen und nur eindeutige Folgeänderungen übertragen:\n'+ctx,'');
+  saveChanges();
+  apply();
+  alert('Doing-Inhalt wurde als sonstige Anweisung für den Sync vorgemerkt.');
+}
+
+function transferDoingToComment(){
+  if(!activeDoingId)return;
+  const d=getDoing(activeDoingId);
+  const ctx=buildDoingContext(d);
+  if(!ctx){alert('Keine KI-Antwort oder Kurznotiz vorhanden.');return;}
+  setChange(activeDoingId,'comment','Doing-/Copilot-Arbeitsstand:\n'+ctx,'');
+  saveChanges();
+  apply();
+  alert('Doing-Inhalt wurde als Kommentar für den Sync vorgemerkt.');
+}
+function clearDoing(){
+  if(!activeDoingId)return;
+  if(!confirm('Doing-Daten für diese Aufgabe wirklich löschen?'))return;
+  delete doing[activeDoingId];
+  saveDoing();
+  openDoing(activeDoingId);
+  apply();
+}
+
+/* ============================================================
+   COPY
+   ============================================================ */
+function cpText(btn,txt,orig){
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);btn.textContent='✓ kopiert';btn.classList.add('ok');setTimeout(()=>{btn.textContent=orig;btn.classList.remove('ok');},1500);}catch(e){}
+}
+function copyId(id,btn){cpText(btn,id,'ID kopieren');}
+
+/* ============================================================
+   SYNC — baut NUR aus changes, unabhängig vom DOM
+   ============================================================ */
+function buildSync(){
+  const lines=[];
+  Object.keys(changes).forEach(id=>{
+    const task=TASKS.find(t=>t.id===id);
+    if(!task)return;
+    const c=changes[id];
+    const sub=[];
+    if(c.done===true)sub.push('  → abhaken (erledigt)');
+    if(c.due!==undefined&&c.due!==task.due)sub.push('  → Fälligkeit: '+(c.due||'(kein Datum)')+'  [vorher: '+(task.due||'kein Datum')+']');
+    if(c.prio!==undefined&&c.prio!==task.p)sub.push('  → Priorität: '+c.prio.toUpperCase()+'  [vorher: '+task.p.toUpperCase()+']');
+    if(Array.isArray(c.labelsAdd)&&c.labelsAdd.length)c.labelsAdd.forEach(l=>sub.push('  → Label hinzufügen: '+l));
+    if(c.comment!==undefined&&c.comment!=='')sub.push('  → Kommentar hinzufügen: '+c.comment);
+    if(c.ctx!==undefined&&c.ctx!=='')sub.push('  → Beschreibung/Kontext ergänzen: '+c.ctx);
+    if(c.misc!==undefined&&c.misc!=='')sub.push('  → Sonstige Anweisung / bitte prüfen: '+c.misc);
+    if(sub.length){lines.push('Task-ID '+id+' ('+task.t+')');lines.push(...sub);lines.push('');}
+  });
+  const out=lines.length
+    ?'SYNC-PAKET — Arbeits Dashboard\nPlanstand: '+SNAPSHOT_DATE+' · Snapshot: '+SNAPSHOT_BUILT+'\n'+'='.repeat(44)+'\n\n'+lines.join('\n')+'Bitte alle Änderungen oben in Todoist übertragen.\nHinweis: Nur ausdrücklich genannte Änderungen übertragen. Labels als Todoist-Labels setzen. Kommentare als Todoist-Kommentare hinzufügen. Beschreibung/Kontext-Ergänzungen vor dem Anhängen leicht strukturieren (z. B. Sachstand / Nächster Schritt / Offen), aber keine Inhalte erfinden und nichts überschreiben. Sonstige Anweisungen prüfen und nur bei eindeutiger Absicht umsetzen; bei Unklarheit betroffene Task markieren und nicht ändern. Keine weiteren Felder frei anpassen.'
+    :'Keine Änderungen seit dem Snapshot.';
+  document.getElementById('sync-text').value=out;
+  document.getElementById('sync-overlay').classList.add('on');
+}
+function copySync(btn){cpText(btn,document.getElementById('sync-text').value,'📋 Alles kopieren');}
+
+/* ============================================================
+   DATEN — JSON Import / Export
+   ============================================================ */
+function openData(){
+  document.getElementById('data-text').value='';
+  const f=document.getElementById('file-import');
+  if(f)f.value='';
+  document.getElementById('data-note').textContent='Export: aktueller Stand inkl. Änderungen. Import: JSON-Datei auswählen oder Text einfügen.';
+  document.getElementById('data-overlay').classList.add('on');
+}
+function exportPayload(){
+  return {
+    type:'arbeit-dashboard-export',
+    snapshotDate:SNAPSHOT_DATE,
+    snapshotBuilt:SNAPSHOT_BUILT,
+    exportedAt:new Date().toISOString(),
+    tasks:TASKS,
+    changes:changes,
+    doing:doing
+  };
+}
+function doExport(){
+  const payload=exportPayload();
+  document.getElementById('data-text').value=JSON.stringify(payload,null,2);
+  document.getElementById('data-note').textContent='Export erzeugt - Text kopieren oder als Datei speichern. Enthält Tasks + alle Änderungen.';
+}
+function downloadExport(){
+  const payload=exportPayload();
+  const text=JSON.stringify(payload,null,2);
+  document.getElementById('data-text').value=text;
+  const blob=new Blob([text],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='arbeits-dashboard-'+SNAPSHOT_DATE+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  document.getElementById('data-note').textContent='JSON-Datei wurde vorbereitet. Falls der mobile Browser blockiert: Text aus dem Feld kopieren und manuell als .json speichern.';
+}
+function handleFileImport(e){
+  const f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=evt=>{document.getElementById('data-text').value=evt.target.result||'';};
+  r.onerror=()=>alert('Datei konnte nicht gelesen werden.');
+  r.readAsText(f);
+}
+function doImport(){
+  const raw=document.getElementById('data-text').value.trim();
+  if(!raw){alert('Kein JSON eingefügt.');return;}
+  let data;
+  try{data=JSON.parse(raw);}catch(e){alert('Ungültiges JSON: '+e.message);return;}
+  if(!data||!Array.isArray(data.tasks)){alert('JSON hat kein gültiges "tasks"-Array.');return;}
+  // Validierung der Task-Struktur
+  const ok=data.tasks.every(t=>t.id&&t.t&&t.p);
+  if(!ok){alert('Mindestens eine Task hat keine id/t/p — Import abgebrochen.');return;}
+  const sameDay=data.snapshotDate===SNAPSHOT_DATE;
+  let keepChanges=false;
+  if(data.changes&&Object.keys(data.changes).length>0){
+    keepChanges=confirm('Das importierte JSON enthält Änderungen.\n\nOK = Änderungen übernehmen\nAbbrechen = nur Tasks laden, Änderungen leer');
+  }
+  TASKS=data.tasks;
+  saveTasks();
+  changes=keepChanges?data.changes:{};
+  doing=(data.doing&&typeof data.doing==='object')?data.doing:doing;
+  // Änderungen bereinigen: nur für existierende Task-IDs behalten
+  const ids=new Set(TASKS.map(t=>t.id));
+  Object.keys(changes).forEach(id=>{if(!ids.has(id))delete changes[id];});
+  saveChanges();
+  Object.keys(doing).forEach(id=>{if(!ids.has(id))delete doing[id];});
+  saveDoing();
+  closeM('data-overlay');
+  apply();
+  alert('Import erfolgreich - '+TASKS.length+' Tasks geladen und dauerhaft gespeichert'+(keepChanges?', Änderungen übernommen.':'.'));
+}
+function resetAll(){
+  if(!confirm('Wirklich alles auf den Ursprungszustand zurücksetzen?\nAlle Änderungen UND importierten Tasks gehen verloren.'))return;
+  changes={};
+  doing={};
+  saveChanges();
+  saveDoing();
+  localStorage.removeItem(STORE_TASKS);
+  TASKS=JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  closeM('data-overlay');
+  apply();
+}
+
+function closeM(id){document.getElementById(id).classList.remove('on');}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function tog(id){const c=document.getElementById('c'+id);c.classList.toggle('open');c.querySelector('.tgbtn').textContent=c.classList.contains('open')?'▲ schließen':'▼ Details & Bearbeiten';}
+
+function render(fil){
+  const g=document.getElementById('grid');
+  if(!fil.length){g.innerHTML='<div class="empty">Keine Tasks gefunden.</div>';refreshStats();return;}
+  let html='';
+  fil.forEach(task=>{
+    const e=eff(task);
+    if(hideDone&&e.done)return;
+    const orig=task;
+    const od=isOD(e.due),pd=isPlanday(e.due);
+    const dc=od?'coverdue':pd?'cdue':'cproject';
+    const dl=od?'🔥 '+fd(e.due):pd?'📅 Plantag':(e.due?fd(e.due):'kein Datum');
+    const dueMod=e.due!==orig.due;
+    const prioMod=e.p!==orig.p;
+    const timeChip=e.time?'<span class="chip" style="background:rgba(108,99,255,.1);color:#a09aff">⏰ '+escHtml(e.time)+'</span>':'';
+    const lc=(task.lb||[]).map(l=>'<span class="chip clabel '+labelClass(l)+'">@'+escHtml(l)+'</span>').join('')+(e.labelsAdd||[]).map(l=>'<span class="chip clabel '+labelClass(l)+'">+@'+escHtml(l)+'</span>').join('');
+    const hd=task.d&&task.d.trim();
+    const descHtml=hd?task.d.replace(/(https?:\/\/[^\s\n]+)/g,'<a href="$1" target="_blank">$1</a>'):'';
+    const ch=isChanged(task.id);
+    html+='<div class="card '+e.p+(e.done?' done':'')+(ch?' changed':'')+'" id="c'+task.id+'">'
+      +'<div class="stripe"></div><div class="cm">'
+      +'<div class="ct"><div class="cb-wrap"><input type="checkbox" class="cb" '+(e.done?'checked':'')+' onchange="actDone(\''+task.id+'\',this.checked)"></div>'
+      +'<span class="prio">'+pl[e.p]+'</span>'
+      +'<div class="ctitle">'+escHtml(task.t)+'</div>'
+      +(ch?'<span class="chmark">✏️</span>':'')
+      +(hasDoing(task.id)?'<span class="chmark">▶</span>':'')
+      +'</div>'
+      +'<div class="chips">'+(e.due||od||pd?'<span class="chip '+dc+'">'+escHtml(dl)+'</span>':'<span class="chip cproject">kein Datum</span>')+timeChip+'<span class="chip cproject">'+escHtml(task.pr)+'</span>'+lc+'</div>'
+      +'<div class="cid"><span class="idv">'+escHtml(task.id)+'</span><button class="copy" onclick="copyId(\''+task.id+'\',this)">ID kopieren</button></div>'
+      +'<button class="tgbtn" onclick="tog(\''+task.id+'\')">▼ Details & Bearbeiten</button>'
+      +'<button class="doing-btn primary" onclick="openDoing(\''+task.id+'\')">▶ Doing</button>'
+      +'</div>'
+      +'<div class="panel">'
+      +(hd?'<div class="ps"><div class="pl">Kontext (Original)</div><div class="desc">'+descHtml+'</div></div>':'')
+      +'<div class="ps"><div class="pl">Fälligkeit'+(dueMod?' — geändert':'')+'</div><div class="er">'
+      +'<input type="date" class="ef'+(dueMod?' mod':'')+'" value="'+(e.due?e.due.split('T')[0]:'')+'" onchange="actDue(\''+task.id+'\',this.value)">'
+      +(dueMod?'<span class="fieldnote">vorher: '+escHtml(orig.due||'kein Datum')+'</span>':'')
+      +'</div></div>'
+      +'<div class="ps"><div class="pl">Priorität'+(prioMod?' — geändert':'')+'</div><div class="er">'
+      +'<select class="ef'+(prioMod?' mod':'')+'" onchange="actPrio(\''+task.id+'\',this.value)">'
+      +'<option value="p1"'+(e.p==='p1'?' selected':'')+'>P1 — Hoch</option>'
+      +'<option value="p2"'+(e.p==='p2'?' selected':'')+'>P2 — Mittel</option>'
+      +'<option value="p3"'+(e.p==='p3'?' selected':'')+'>P3 — Niedrig</option>'
+      +'<option value="p4"'+(e.p==='p4'?' selected':'')+'>P4</option></select>'
+      +(prioMod?'<span class="fieldnote">vorher: '+orig.p.toUpperCase()+'</span>':'')
+      +'</div></div>'
+      +'<div class="ps"><div class="pl">Änderung erfassen</div>'
+      +'<div class="er" style="margin-bottom:.45rem">'
+      +'<button type="button" class="modebtn active" id="modeCtx'+task.id+'" onclick="setNoteMode(\''+task.id+'\',\'ctx\')">Kontext</button>'
+      +'<button type="button" class="modebtn label" id="modeLbl'+task.id+'" onclick="setNoteMode(\''+task.id+'\',\'labels\')">Label</button>'
+      +'<button type="button" class="modebtn comment" id="modeCom'+task.id+'" onclick="setNoteMode(\''+task.id+'\',\'comment\')">Kommentar</button>'
+      +'<button type="button" class="modebtn misc" id="modeMisc'+task.id+'" onclick="setNoteMode(\''+task.id+'\',\'misc\')">Sonstiges</button>'
+      +'</div>'
+      +'<textarea class="ctx'+((e.ctxAdd||e.labelsAdd.length||e.misc||e.comment)?' mod':'')+'" id="note'+task.id+'" data-mode="ctx" placeholder="Neuer Stand — wird an die Beschreibung angehängt…" oninput="actNoteInput(\''+task.id+'\',this)">'+escHtml(e.ctxAdd||'')+'</textarea>'
+      +'<div class="fieldnote" id="noteHelp'+task.id+'">Kontext: Beschreibung ergänzen; Kommentar: Verlauf; Label: Todoist-Labels; Sonstiges: prüfen</div>'
+      +(e.labelsAdd&&e.labelsAdd.length?'<div class="fieldnote">neue Labels vorgemerkt: '+e.labelsAdd.map(l=>'@'+escHtml(l)).join(' ')+'</div>':'')
+      +(e.comment?'<div class="fieldnote" style="color:var(--home)">Kommentar vorgemerkt: '+escHtml(e.comment).substring(0,120)+(e.comment.length>120?'…':'')+'</div>':'')
+      +(e.misc?'<div class="fieldnote">sonstige Anweisung vorgemerkt: '+escHtml(e.misc).substring(0,120)+(e.misc.length>120?'…':'')+'</div>':'')
+      +'</div>'
+      +'</div></div>';
+  });
+  g.innerHTML=html||'<div class="empty">Keine Tasks (alle erledigten ausgeblendet).</div>';
+  refreshStats();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadTasks();
+loadChanges();
+loadDoing();
+// verwaiste Änderungen (Task nicht mehr da) direkt bereinigen
+(function(){const ids=new Set(TASKS.map(t=>t.id));let dirty=false;Object.keys(changes).forEach(id=>{if(!ids.has(id)){delete changes[id];dirty=true;}});if(dirty)saveChanges();Object.keys(doing).forEach(id=>{if(!ids.has(id))delete doing[id];});saveDoing();})();
+document.getElementById('planlabel').textContent=new Date(SNAPSHOT_DATE).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+apply();
+</script>
+
+<script>
+// Todoist Sync-Import für Arbeit
+function convertTodoistSyncArbeit(data){
+  var projects={};
+  data.projects.forEach(function(p){ projects[p.id]=p; });
+  var arbeitId=null;
+  data.projects.forEach(function(p){
+    if(p.name&&(p.name.indexOf('💼')>=0||(p.name.toLowerCase().indexOf('arbeit')>=0&&!p.parent_id))) arbeitId=p.id;
+  });
+  if(!arbeitId){ alert('Kein 💼 Arbeit-Projekt gefunden.'); return null; }
+  var arbeitIds=new Set();
+  function collectIds(pid){ arbeitIds.add(pid); data.projects.forEach(function(p){ if(p.parent_id===pid) collectIds(p.id); }); }
+  collectIds(arbeitId);
+  function projPath(pid){ var parts=[]; var guard=0; while(pid&&projects[pid]&&guard<10){ parts.unshift(projects[pid].name); pid=projects[pid].parent_id; guard++; } return parts; }
+  function prio(n){ n=Number(n||1); return 'p'+(5-n); }
+  var items=data.items.filter(function(t){ return !t.is_deleted&&!t.checked&&arbeitIds.has(t.project_id); });
+  return items.map(function(t){
+    var pp=projPath(t.project_id);
+    var proj=pp[pp.length-1]||'💼 Arbeit';
+    var path=pp.join(' / ');
+    var due=''; if(t.due&&t.due.date) due=String(t.due.date).slice(0,10);
+    var desc=t.description||'';
+    var lbs=t.labels||[];
+    var txt=(t.content+' '+desc+' '+lbs.join(' ')).toLowerCase();
+    return {
+      id:t.id, t:t.content, p:prio(t.priority), due:due,
+      deadline:t.deadline&&t.deadline.date?String(t.deadline.date).slice(0,10):'',
+      lb:lbs, pr:proj, d:desc,
+      wait:/warten|abwarten|rückmeldung/.test(txt),
+      mail:/mail|antworten|nachfassen|ansprechen/.test(txt),
+      done:false, changed:false
+    };
+  });
+}
+
+function doRefresh(){
+  window.open('https://darekkay.com/todoist-export/','_blank');
+  document.getElementById('refresh-log').innerHTML='';
+  document.getElementById('refresh-overlay').classList.add('on');
+  document.getElementById('refresh-dropzone').style.display='block';
+  document.getElementById('refresh-file').value='';
+  var log=document.getElementById('refresh-log');
+  log.innerHTML='Schritt 1 — JSON exportieren:<br><a href="https://darekkay.com/todoist-export/" target="_blank" style="color:#6c63ff">→ darekkay.com/todoist-export/ öffnen</a><br><br>Schritt 2 — Datei hier ablegen:';
+}
+
+function loadRefreshFile(file){
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      var tasks=null;
+      if(Array.isArray(data.items)&&Array.isArray(data.projects)) tasks=convertTodoistSyncArbeit(data);
+      else if(Array.isArray(data.tasks)) tasks=data.tasks;
+      else if(Array.isArray(data)) tasks=data;
+      if(!tasks||!tasks.length){ document.getElementById('refresh-log').innerHTML+='<br>❌ Keine Arbeit-Tasks gefunden.'; return; }
+      TASKS=tasks;
+      saveTasks();
+      changes={};
+      doing={};
+      saveChanges();
+      saveDoing();
+      document.getElementById('refresh-dropzone').style.display='none';
+      document.getElementById('refresh-log').innerHTML+='<br>✅ '+tasks.length+' Tasks geladen — '+new Date().toLocaleTimeString('de-DE');
+      document.getElementById('refresh-close').textContent='Fertig ✓';
+      apply();
+    }catch(err){ document.getElementById('refresh-log').innerHTML+='<br>❌ Fehler: '+err.message; }
+  };
+  r.readAsText(file);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var rfFile=document.getElementById('refresh-file');
+  if(rfFile) rfFile.addEventListener('change',function(ev){ var f=ev.target.files&&ev.target.files[0]; if(f) loadRefreshFile(f); });
+});
+
+// Login
+(function(){
+  var CREDS={user:'seyin',pass:'hkastandard'};
+  var STORE_AUTH='arbeit-dashboard::auth';
+  function showApp(){ document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display='block'; }
+  function tryLogin(){
+    var u=document.getElementById('login-user').value.trim();
+    var p=document.getElementById('login-pass').value;
+    if(u===CREDS.user&&p===CREDS.pass){ sessionStorage.setItem(STORE_AUTH,'1'); showApp(); }
+    else { document.getElementById('login-err').textContent='Benutzername oder Passwort falsch.'; }
+  }
+  if(sessionStorage.getItem(STORE_AUTH)==='1'){ showApp(); return; }
+  document.getElementById('login-btn').addEventListener('click',tryLogin);
+  document.getElementById('login-pass').addEventListener('keydown',function(e){ if(e.key==='Enter') tryLogin(); });
+  document.getElementById('login-user').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('login-pass').focus(); });
+})();
+</script>
+</div>
+</body>
+</html>
