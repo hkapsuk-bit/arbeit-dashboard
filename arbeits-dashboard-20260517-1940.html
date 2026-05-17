@@ -8,6 +8,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap');
 :root{--bg:#080810;--sf:#0f0f1a;--sf2:#161624;--bd:#222235;--bd2:#2d2d48;--tx:#e2e2f0;--mt:#5a5a7a;--p1:#ff3d5a;--p2:#ff9f00;--p3:#00d68f;--p4:#4a4a6a;--ac:#6c63ff;--acd:rgba(108,99,255,0.12);--home:#3b82f6;--walk:#10b981;--any:#a78bfa}
 *{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
 body{background:var(--bg);color:var(--tx);font-family:'DM Mono',monospace;min-height:100vh;font-size:13px}
 header{padding:2rem 2.5rem 1.5rem;border-bottom:1px solid var(--bd);display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:linear-gradient(180deg,rgba(108,99,255,0.06) 0%,transparent 100%)}
 .brand h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;letter-spacing:-.04em;background:linear-gradient(135deg,#e2e2f0 30%,#6c63ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
@@ -84,7 +85,7 @@ header{padding:2rem 2.5rem 1.5rem;border-bottom:1px solid var(--bd);display:flex
 .desc::-webkit-scrollbar{width:3px}
 .desc::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:10px}
 .er{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-.ef{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.32rem .55rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.68rem;outline:none;transition:border-color .12s}
+.ef{background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:.32rem .55rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.68rem;outline:none;transition:border-color .12s;scroll-margin-top:200px}
 .ef:focus{border-color:var(--ac)}
 .ef.mod{border-color:var(--ac);color:#a09aff}
 select.ef{cursor:pointer}
@@ -1208,7 +1209,7 @@ function render(fil){
       +'<div class="panel">'
       +(hd?'<div class="ps"><div class="pl">Kontext (Original)</div><div class="desc">'+descHtml+'</div></div>':'')
       +'<div class="ps"><div class="pl">Fälligkeit'+(dueMod?' — geändert':'')+'</div><div class="er">'
-      +'<input type="date" class="ef'+(dueMod?' mod':'')+'" value="'+(e.due?e.due.split('T')[0]:'')+'" onchange="actDue(\''+task.id+'\',this.value)">'
+      +'<input type="date" class="ef'+(dueMod?' mod':'')+'" value="'+(e.due?e.due.split('T')[0]:'')+'" onchange="actDue(\''+task.id+'\',this.value);this.blur()" onfocus="this.closest(\'.card\')&&this.closest(\'.card\').scrollIntoView({block:\'nearest\',behavior:\'smooth\'})">'
       +(dueMod?'<span class="fieldnote">vorher: '+escHtml(orig.due||'kein Datum')+'</span>':'')
       +'</div></div>'
       +'<div class="ps"><div class="pl">Priorität'+(prioMod?' — geändert':'')+'</div><div class="er">'
